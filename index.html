@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบเช็กการส่งงาน</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f0f2f5; margin: 0; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        .login-box { background: white; padding: 40px; border-radius: 12px; box-shadow: 0 8px 16px rgba(0,0,0,0.1); width: 100%; max-width: 400px; text-align: center; }
+        input { width: 90%; padding: 12px; margin: 10px 0; border: 1px solid #ccc; border-radius: 6px; font-size: 16px; }
+        button { width: 95%; padding: 12px; font-size: 16px; background-color: #0056b3; color: white; border: none; border-radius: 6px; cursor: pointer; margin-top: 15px; font-weight: bold; }
+        button:hover { background-color: #004494; }
+        .task-list { margin-top: 20px; text-align: left; }
+        .task-item { padding: 15px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center; }
+        .status-badge { font-weight: bold; font-size: 14px; }
+        .alert-box { padding: 15px; border-radius: 6px; margin-top: 20px; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="login-box">
+    <h2>📌 เช็กสถานะการส่งงาน</h2>
+    
+    <div id="loginForm">
+        <input type="text" id="studentId" placeholder="เลขประจำตัวนักเรียน">
+        <input type="password" id="studentPass" placeholder="รหัสผ่าน">
+        <button onclick="checkStatus()" id="btnSearch">เข้าสู่ระบบ</button>
+    </div>
+
+    <div id="resultArea" style="display: none; margin-top: 30px;">
+        <h3 id="studentName" style="color: #333; margin-bottom: 5px;"></h3>
+        <div id="summaryMsg" class="alert-box"></div>
+        <div class="task-list" id="taskList"></div>
+        <button onclick="location.reload()" style="background-color: #6c757d; margin-top: 20px;">ออกจากระบบ</button>
+    </div>
+</div>
+
+<script>
+    // 🔴 นำ URL ของ Apps Script มาวางในเครื่องหมายคำพูดด้านล่างนี้ 🔴
+    const API_URL = '11:41 Kru. T ∀ T ∀. Photos
+12:06 Kru. T ∀ T ∀. https://script.google.com/macros/s/AKfycbw5HYPQwQn6CkCqLTrqsR5CMi9_Hix7rnu-RqOZybFrA34CwLimM8gfCSa-fZMHDCcu/exec'; 
+
+    async function checkStatus() {
+        const id = document.getElementById('studentId').value;
+        const pass = document.getElementById('studentPass').value;
+        const btnSearch = document.getElementById('btnSearch');
+        
+        if (!id || !pass) {
+            alert("กรุณากรอกข้อมูลให้ครบถ้วน");
+            return;
+        }
+
+        btnSearch.innerText = "กำลังตรวจสอบ...";
+        btnSearch.disabled = true;
+
+        const url = `${API_URL}?id=${id}&pass=${pass}`;
+        
+        try {
+            const response = await fetch(url);
+            const res = await response.json();
+            
+            if (res.success) {
+                document.getElementById('loginForm').style.display = 'none';
+                document.getElementById('resultArea').style.display = 'block';
+                
+                const data = res.data;
+                document.getElementById('studentName').innerText = `${data.name} (น้อง${data.nickname})`;
+                
+                const summaryMsg = document.getElementById('summaryMsg');
+                if (data.missing > 0) {
+                    summaryMsg.innerHTML = `⚠️ ขณะนี้ยังค้างงานอีก ${data.missing} งาน โปรดติดตามงานด้วยค่ะ`;
+                    summaryMsg.style.backgroundColor = '#fff3cd';
+                    summaryMsg.style.color = '#856404';
+                } else {
+                    summaryMsg.innerHTML = `✅ เยี่ยมมาก! หนูไม่มีงานค้างเลย`;
+                    summaryMsg.style.backgroundColor = '#d4edda';
+                    summaryMsg.style.color = '#155724';
+                }
+
+                const taskList = document.getElementById('taskList');
+                taskList.innerHTML = '';
+                data.tasks.forEach(task => {
+                    taskList.innerHTML += `
+                        <div class="task-item">
+                            <span>${task.name}</span>
+                            <span class="status-badge">${task.status}</span>
+                        </div>
+                    `;
+                });
+            } else {
+                alert(res.message);
+                btnSearch.innerText = "เข้าสู่ระบบ";
+                btnSearch.disabled = false;
+            }
+        } catch (error) {
+            alert("เกิดข้อผิดพลาดในการเชื่อมต่อ กรุณาลองใหม่อีกครั้ง");
+            btnSearch.innerText = "เข้าสู่ระบบ";
+            btnSearch.disabled = false;
+        }
+    }
+</script>
+
+</body>
+</html>
